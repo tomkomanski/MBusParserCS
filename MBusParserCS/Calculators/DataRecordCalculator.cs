@@ -105,16 +105,54 @@ namespace MBusParserCS.Calculators
                     Byte day = (Byte)(dataRecord.Data[0] & 0x1F);
                     Byte month = (Byte)(dataRecord.Data[1] & 0x0F);
                     UInt16 year = (UInt16)(((dataRecord.Data[0] & 0xE0) >> 5) | ((dataRecord.Data[1] & 0xF0) >> 1));
-                    if  (year <= 80)
+
+                    String dayS = String.Empty;
+                    String monthS = String.Empty;
+                    String yearS = String.Empty;
+
+                    if (year == 127)
                     {
-                        year += 2000;
+                        yearS = "AnyYear";
+                    }
+                    else 
+                    {   
+                        if  (year <= 80)
+                        {
+                            year += 2000;
+                        }
+                        else
+                        {
+                            year += 1900;
+                        }
+
+                        yearS = $"{year:D4}";
+                    }
+
+                    if (month == 15)
+                    {
+                        monthS = "AnyMonth";
+                        
                     }
                     else
                     {
-                        year += 1900;
+                        monthS = $"{month:D2}";
                     }
 
-                    dataRecord.TextValue = $"{year}-{month:D2}-{day:D2}";
+                    if (day == 0)
+                    {
+                        dayS = "AnyDay";        
+                    }
+                    else
+                    {
+                        dayS = $"{day:D2}";
+                    }
+
+                    dataRecord.TextValue = $"{yearS}-{monthS}-{dayS}";
+
+                    if (year == 127 || month == 15 || day == 0)
+                    {
+                        dataRecord.Comment = "Recurring";
+                    }
                 }
 
                 dataRecordCalculatorMessage.SetDataRecord(dataRecord);
@@ -169,17 +207,73 @@ namespace MBusParserCS.Calculators
                     Byte month = (Byte)(dataRecord.Data[3] & 0x0F);
                     UInt16 year = (UInt16)(((dataRecord.Data[2] & 0xE0) >> 5) | ((dataRecord.Data[3] & 0xF0) >> 1));
 
-                    if (year <= 80)
+                    String minuteS = String.Empty;
+                    String hourS = String.Empty;
+                    String dayS = String.Empty;
+                    String monthS = String.Empty;
+                    String yearS = String.Empty;
+
+                    if (year == 127)
                     {
-                        year += 2000;
+                        yearS = "AnyYear";
                     }
                     else
                     {
-                        UInt16 hundredYear = (UInt16)((dataRecord.Data[1] & 0x3F) >> 5);
-                        year += (UInt16)(1900 + (100 * hundredYear));
+                        if (year <= 80)
+                        {
+                            year += 2000;
+                        }
+                        else
+                        {
+                            UInt16 hundredYear = (UInt16)((dataRecord.Data[1] & 0x3F) >> 5);
+                            year += (UInt16)(1900 + (100 * hundredYear));
+                        }
+
+                        yearS = $"{year:D4}";
                     }
 
-                    dataRecord.TextValue = $"{year}-{month:D2}-{day:D2} {hour:D2}:{minute:D2}:{0:D2}";
+                    if (month == 15)
+                    {
+                        monthS = "AnyMonth";
+                    }
+                    else
+                    {
+                        monthS = $"{month:D2}";
+                    }
+
+                    if (day == 0)
+                    {
+                        dayS = "AnyDay";
+                    }
+                    else
+                    {
+                        dayS = $"{day:D2}";
+                    }
+
+                    if (hour == 31)
+                    {
+                        hourS = "AnyHour"; 
+                    }
+                    else
+                    {
+                        hourS = $"{hour:D2}";
+                    }
+
+                    if (minute == 63)
+                    {
+                        minuteS = "AnyMinute"; 
+                    }
+                    else
+                    {
+                        minuteS = $"{minute:D2}";
+                    }
+
+                    dataRecord.TextValue = $"{yearS}-{monthS:D2}-{dayS:D2} {hourS:D2}:{minuteS:D2}:{0:D2}";
+
+                    if (year == 127 || month == 15 || day == 0 || hour == 31 || minute == 63)
+                    {
+                        dataRecord.Comment = "Recurring";
+                    }
                 }
 
                 dataRecordCalculatorMessage.SetDataRecord(dataRecord);
